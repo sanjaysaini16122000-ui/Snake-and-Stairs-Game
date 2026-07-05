@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Snakes & Stairs - Modern Board Game</title>
+    <!-- Google Fonts: Orbitron for titles, Inter for UI text -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="bg-effects"></div>
+    
+    <div class="app-container">
+        <!-- HEADER -->
+        <header>
+            <div class="logo">
+                <i class="fa-solid fa-gamepad logo-icon"></i>
+                <h1>NEON <span>SNAKES & STAIRS</span></h1>
+            </div>
+            <div class="header-controls">
+                <button id="btn-sound-toggle" class="header-btn" title="Toggle Sound">
+                    <i class="fa-solid fa-volume-high"></i>
+                </button>
+                <button id="btn-rules-toggle" class="header-btn" title="Game Rules">
+                    <i class="fa-solid fa-circle-info"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- MAIN LAYOUT -->
+        <main>
+            <!-- SETUP PANEL (Shown initially) -->
+            <section id="setup-section" class="glass-panel active">
+                <h2 class="panel-title"><i class="fa-solid fa-user-gear"></i> Initialize Game</h2>
+                
+                <div class="setup-grid">
+                    <!-- Left: Player Selection -->
+                    <div class="setup-card players-setup">
+                        <h3><i class="fa-solid fa-users"></i> Player Selection</h3>
+                        <div class="player-count-buttons">
+                            <button type="button" class="btn-count" data-count="2">2 Players</button>
+                            <button type="button" class="btn-count active" data-count="3">3 Players</button>
+                            <button type="button" class="btn-count" data-count="4">4 Players</button>
+                        </div>
+                        
+                        <div id="players-config-list" class="players-config-list">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Right: Game Rules & Options -->
+                    <div class="setup-card game-options">
+                        <h3><i class="fa-solid fa-sliders"></i> Game Options</h3>
+                        
+                        <div class="form-group">
+                            <label for="board-preset">Board Complexity:</label>
+                            <select id="board-preset" class="modern-select">
+                                <option value="classic">Classic (Balanced)</option>
+                                <option value="safe">Stairway Haven (More Stairs, Fewer Snakes)</option>
+                                <option value="pit">Snake Pit (More Snakes, Fewer Stairs)</option>
+                                <option value="extreme">Extreme Neon (High density of both)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="dice-mode">Rolling Interaction:</label>
+                            <select id="dice-mode" class="modern-select">
+                                <option value="interactive">Interactive 3D Click</option>
+                                <option value="auto">Auto-Roll Bots (Speed up AI turns)</option>
+                            </select>
+                        </div>
+
+                        <div class="rules-preview">
+                            <h4>Quick Instructions</h4>
+                            <ul>
+                                <li>Roll the dice and navigate the grid from cell 1 to 100.</li>
+                                <li>Ladders/Stairs carry you <strong>UPWARD</strong>.</li>
+                                <li>Snakes slide you <strong>DOWNWARD</strong>.</li>
+                                <li>Exact roll is <strong>NOT</strong> required to land on 100, first to reach 100 wins!</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="setup-actions">
+                    <button id="btn-start-game" class="btn-primary ripple">
+                        <i class="fa-solid fa-play"></i> LAUNCH GAME
+                    </button>
+                </div>
+            </section>
+
+            <!-- GAMEBOARD & GAMEPLAY HUD (Hidden initially) -->
+            <section id="game-section" class="game-layout">
+                <!-- Left Column: The Board -->
+                <div class="board-container glass-panel">
+                    <div id="board-grid" class="board-grid">
+                        <!-- 100 cells generated dynamically in JS -->
+                    </div>
+                    <!-- Canvas for drawing Snakes & Ladders -->
+                    <canvas id="board-canvas"></canvas>
+                    <!-- Canvas for Particles and Celebratory animations -->
+                    <canvas id="particle-canvas"></canvas>
+                </div>
+
+                <!-- Right Column: Sidebar Controls -->
+                <div class="game-sidebar">
+                    <!-- Turn Indicator -->
+                    <div class="glass-panel sidebar-card turn-indicator-card">
+                        <div class="turn-header">
+                            <div class="turn-title">Current Turn</div>
+                            <div id="current-player-badge" class="player-badge">PLAYER 1</div>
+                        </div>
+                        <div id="turn-message" class="turn-message">Ready to roll...</div>
+                    </div>
+
+                    <!-- 3D Dice and Roll Control -->
+                    <div class="glass-panel sidebar-card dice-card">
+                        <div class="dice-container-3d">
+                            <div class="scene">
+                                <div id="cube" class="cube">
+                                    <div class="cube__face cube__face--1">
+                                        <span class="pip"></span>
+                                    </div>
+                                    <div class="cube__face cube__face--2">
+                                        <span class="pip"></span>
+                                        <span class="pip"></span>
+                                    </div>
+                                    <div class="cube__face cube__face--3">
+                                        <span class="pip"></span>
+                                        <span class="pip"></span>
+                                        <span class="pip"></span>
+                                    </div>
+                                    <div class="cube__face cube__face--4">
+                                        <div class="column">
+                                            <span class="pip"></span>
+                                            <span class="pip"></span>
+                                        </div>
+                                        <div class="column">
+                                            <span class="pip"></span>
+                                            <span class="pip"></span>
+                                        </div>
+                                    </div>
+                                    <div class="cube__face cube__face--5">
+                                        <div class="column">
+                                            <span class="pip"></span>
+                                            <span class="pip"></span>
+                                        </div>
+                                        <div class="column font-center">
+                                            <span class="pip"></span>
+                                        </div>
+                                        <div class="column">
+                                            <span class="pip"></span>
+                                            <span class="pip"></span>
+                                        </div>
+                                    </div>
+                                    <div class="cube__face cube__face--6">
+                                        <div class="column">
+                                            <span class="pip"></span>
+                                            <span class="pip"></span>
+                                            <span class="pip"></span>
+                                        </div>
+                                        <div class="column">
+                                            <span class="pip"></span>
+                                            <span class="pip"></span>
+                                            <span class="pip"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="dice-actions">
+                            <button id="btn-roll" class="btn-primary btn-roll">
+                                <i class="fa-solid fa-dice"></i> ROLL DICE
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Scoreboard & Status Cards -->
+                    <div class="glass-panel sidebar-card scoreboard-card">
+                        <h3><i class="fa-solid fa-trophy"></i> Live Standings</h3>
+                        <div id="scoreboard-list" class="scoreboard-list">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Game Event Log -->
+                    <div class="glass-panel sidebar-card log-card">
+                        <h3><i class="fa-solid fa-list-ul"></i> Battle Feed</h3>
+                        <div id="game-log" class="game-log">
+                            <!-- Events added here dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Session Controls -->
+                    <div class="sidebar-actions">
+                        <button id="btn-reset-game" class="btn-secondary">
+                            <i class="fa-solid fa-arrow-rotate-left"></i> Reset
+                        </button>
+                        <button id="btn-exit-game" class="btn-secondary">
+                            <i class="fa-solid fa-door-open"></i> Quit
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- RULES MODAL -->
+        <div id="rules-modal" class="modal-overlay">
+            <div class="modal-content glass-panel">
+                <div class="modal-header">
+                    <h2><i class="fa-solid fa-book-open"></i> Game Rules</h2>
+                    <button class="modal-close">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <h3>Game Objective</h3>
+                    <p>Be the first player to reach cell <strong>100</strong> at the top-left of the board.</p>
+                    
+                    <h3>General Play</h3>
+                    <ul>
+                        <li>On your turn, click the <strong>ROLL DICE</strong> button or click the 3D dice itself.</li>
+                        <li>Your token moves forward by the number rolled.</li>
+                        <li><strong>Stairs/Ladders:</strong> Landing on the bottom cell of a stair automatically transports you up to its top cell.</li>
+                        <li><strong>Snakes:</strong> Landing on the head of a snake will make you slide down its back to its tail cell.</li>
+                        <li><strong>Rolling a 6:</strong> Grants you a bonus extra roll!</li>
+                    </ul>
+
+                    <h3>Options & Settings</h3>
+                    <ul>
+                        <li>Choose board presets to adjust the risk level (Classic, Stairway Haven, Snake Pit, or Extreme Neon).</li>
+                        <li>Toggle sound on/off from the header toolbar.</li>
+                        <li>Play against smart, customizable AI bots that roll and make decisions automatically.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- WIN MODAL (Victory) -->
+        <div id="win-modal" class="modal-overlay">
+            <div class="modal-content glass-panel win-content">
+                <div class="win-trophy">
+                    <i class="fa-solid fa-crown victory-glow"></i>
+                </div>
+                <h2 id="win-title">VICTORY DETECTED!</h2>
+                <div id="win-message" class="win-message">Player 1 wins!</div>
+                
+                <div class="win-stats-container">
+                    <h3>Game Performance</h3>
+                    <div class="win-stats-grid">
+                        <div class="stat-card">
+                            <span class="stat-label">Dice Rolls</span>
+                            <span id="stat-rolls" class="stat-val">0</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-label">Stairs Climbed</span>
+                            <span id="stat-stairs" class="stat-val">0</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-label">Snake Bites</span>
+                            <span id="stat-snakes" class="stat-val">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="win-actions">
+                    <button id="btn-play-again" class="btn-primary btn-win-action">
+                        <i class="fa-solid fa-repeat"></i> Play Again
+                    </button>
+                    <button id="btn-win-exit" class="btn-secondary btn-win-action">
+                        <i class="fa-solid fa-house"></i> Main Menu
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script imports -->
+    <script src="app.js"></script>
+</body>
+</html>
